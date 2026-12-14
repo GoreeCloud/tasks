@@ -175,3 +175,22 @@ func (t Task) Reopen(expected uint64, at time.Time) (Task, error) {
 	t.state.CompletedAt = time.Time{}
 	return t.advance(at), nil
 }
+
+// Restore validates a snapshot loaded from trusted durable storage. It never
+// accepts a zero revision, inconsistent timestamps, or a completed repeat.
+func Restore(s Snapshot) (Task, error) {
+	if !validID(s.ID) || s.Revision == 0 || !validInstant(s.CreatedAt) ||
+		!validInstant(s.UpdatedAt) || s.UpdatedAt.Before(s.CreatedAt) {
+		return Task{}, ErrInvalid
+	}
+	f, err := normalize(s.Fields)
+	if err != nil || f != s.Fields {
+		return Task{}, ErrInvalid
+	}
+	if !s.CompletedAt.IsZero() && (!validInstant(s.CompletedAt) ||
+		s.CompletedAt.Before(s.CreatedAt) || s.CompletedAt.After(s.UpdatedAt) ||
+		s.Fields.Repeat.Mode != "") {
+		return Task{}, ErrInvalid
+	}
+	return Task{s}, nil
+}
