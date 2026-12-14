@@ -18,7 +18,7 @@ jobs:
           go-version: '1.27.5'
           cache: false
       - name: Format
-        run: test -z "$(gofmt -l engines adapters)"
+        run: test -z "$(gofmt -l engines adapters core)"
       - name: Test
         run: go test -race ./...
       - name: Vet

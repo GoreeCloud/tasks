@@ -2,7 +2,7 @@
 
 Your tasks. Your time. Your control.
 
-Personal and family task management for web and native Android. This is an independent backend-first Rebranded Import, not an upstream frontend reskin. The present source increment is an isolated recurrence library and product adapter, not a working app or deployed server.
+Personal and family task management for web and native Android. This is an independent backend-first Rebranded Import, not an upstream frontend reskin. The present source increment is an isolated recurrence library, product adapter and deterministic task lifecycle domain, not a working app or deployed server.
 
 ## Build and test
 
