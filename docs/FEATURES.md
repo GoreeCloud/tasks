@@ -1,7 +1,7 @@
 # Features
 
 ## Current increment
-Standalone fixed-interval advancement (imported); validated fixed, completion-relative and one-month calendar recurrence adapter. No task persistence, UI, notifications, sync or account integration.
+Standalone fixed-interval advancement (imported); validated fixed, completion-relative and one-month calendar recurrence adapter. Original task lifecycle domain library: validated creation, content/list/priority/due editing, completion and reopening, recurring completion with a history receipt, and revision-conflict rejection. No task persistence, UI, notifications, sync or account integration.
 
 ## Planned
 - Core: unlimited tasks/lists without artificial product limits; nested subtasks, checklists, descriptions, duplication, bulk editing, templates, completion history, trash/recovery, attachments.
