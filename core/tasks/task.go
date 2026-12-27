@@ -183,6 +183,10 @@ func Restore(s Snapshot) (Task, error) {
 		!validInstant(s.UpdatedAt) || s.UpdatedAt.Before(s.CreatedAt) {
 		return Task{}, ErrInvalid
 	}
+	// Revision one is exactly the result of New, never an edit or completion.
+	if s.Revision == 1 && (!s.UpdatedAt.Equal(s.CreatedAt) || !s.CompletedAt.IsZero()) {
+		return Task{}, ErrInvalid
+	}
 	f, err := normalize(s.Fields)
 	if err != nil || f != s.Fields {
 		return Task{}, ErrInvalid

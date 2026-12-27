@@ -120,3 +120,33 @@ func TestValidationAndConflict(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRestoreInitialRevisionIntegrity(t *testing.T) {
+	original := fixture(t, Fields{ListID: "home", Title: "Example"})
+	initial := original.Snapshot()
+	if got, err := Restore(initial); err != nil || got.Snapshot() != initial {
+		t.Fatalf("valid initial revision: %v", err)
+	}
+	for _, tc := range []struct {
+		name   string
+		change func(*Snapshot)
+	}{
+		{"updated without revision", func(s *Snapshot) { s.UpdatedAt = s.CreatedAt.Add(time.Second) }},
+		{"completed without revision", func(s *Snapshot) { s.CompletedAt = s.CreatedAt }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			corrupt := initial
+			tc.change(&corrupt)
+			if _, err := Restore(corrupt); !errors.Is(err, ErrInvalid) {
+				t.Fatalf("accepted impossible initial snapshot: %v", err)
+			}
+		})
+	}
+	completed, _, err := original.Complete(1, instant)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := Restore(completed.Snapshot()); err != nil || got.Snapshot() != completed.Snapshot() {
+		t.Fatalf("valid completed revision: %v", err)
+	}
+}
