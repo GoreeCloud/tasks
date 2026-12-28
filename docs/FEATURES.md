@@ -1,7 +1,9 @@
 # Features
 
+Internal revision: rev.1 | External version: not assigned | Last edited: 2026-12-27T21:11:18+00:00
+
 ## Current increment
-Standalone fixed-interval advancement (imported); validated fixed, completion-relative and one-month calendar recurrence adapter. Original task lifecycle domain library: validated creation, content/list/priority/due editing, completion and reopening, recurring completion with a history receipt, and revision-conflict rejection. No task persistence, UI, notifications, sync or account integration.
+Standalone fixed-interval advancement (imported); validated fixed, completion-relative and one-month calendar recurrence adapter. Original task lifecycle domain library: validated creation, content/list/priority/due editing, completion and reopening, recurring completion with a history receipt, and revision-conflict rejection. PostgreSQL storage increment: scoped task creation/read/edit/completion/reopen, transactional revision checks, atomic completion receipts and paginated completion history. Tested against disposable PostgreSQL 16.16, including concurrent writers and rollback on receipt failure. Initial snapshot restore rejects revision-one snapshots that claim a later update or a completed task. No UI, API, authentication, notifications, sync or production integration.
 
 ## Planned
 - Core: unlimited tasks/lists without artificial product limits; nested subtasks, checklists, descriptions, duplication, bulk editing, templates, completion history, trash/recovery, attachments.
