@@ -238,3 +238,30 @@ func (s *Store) History(ctx context.Context, scope, id string, after uint64, lim
 	}
 	return out, nil
 }
+
+// CompletionReceipt reads one committed receipt by the exact resulting task
+// revision. It is read-only: a retry can settle an ambiguous completion without
+// completing a later occurrence. It is not an idempotency-key API and does not
+// prove which caller made the original change. Scope must be authorized upstream.
+func (s *Store) CompletionReceipt(ctx context.Context, scope, id string, revision uint64) (tasks.Completion, error) {
+	if err := validate(scope, id); err != nil {
+		return tasks.Completion{}, err
+	}
+	if revision < 2 || revision > math.MaxInt64 {
+		return tasks.Completion{}, tasks.ErrInvalid
+	}
+	var raw []byte
+	var rev, current int64
+	err := s.db.QueryRowContext(ctx, "SELECT c.receipt,c.revision,t.revision FROM task_completions c JOIN tasks t ON t.scope_id=c.scope_id AND t.task_id=c.task_id WHERE c.scope_id=$1 AND c.task_id=$2 AND c.revision=$3", scope, id, int64(revision)).Scan(&raw, &rev, &current)
+	if errors.Is(err, sql.ErrNoRows) {
+		return tasks.Completion{}, ErrNotFound
+	}
+	if err != nil {
+		return tasks.Completion{}, err
+	}
+	var receipt tasks.Completion
+	if json.Unmarshal(raw, &receipt) != nil || rev != int64(revision) || rev > current || receipt.Revision != revision || receipt.TaskID != id || receipt.CompletedAt.IsZero() {
+		return tasks.Completion{}, ErrCorrupt
+	}
+	return receipt, nil
+}

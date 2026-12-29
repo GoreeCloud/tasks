@@ -131,4 +131,33 @@ func TestPostgresLifecycle(t *testing.T) {
 	if err != nil || len(page) != 1 || page[0].Revision != 5 {
 		t.Fatal(page, err)
 	}
+	receipt, err := store.CompletionReceipt(ctx, "family-a", "task-2", 3)
+	if err != nil || receipt.Revision != 3 || !receipt.CompletedAt.Equal(now) {
+		t.Fatal(receipt, err)
+	}
+	if _, err = store.CompletionReceipt(ctx, "family-b", "task-2", 3); !errors.Is(err, ErrNotFound) {
+		t.Fatal(err)
+	}
+	if _, err = store.CompletionReceipt(ctx, "family-a", "task-2", 4); !errors.Is(err, ErrNotFound) {
+		t.Fatal(err)
+	}
+	// Reading an old receipt after a later completion must not mutate the task.
+	after, err := store.Get(ctx, "family-a", "task-2")
+	if err != nil || after.Snapshot().Revision != 5 {
+		t.Fatal(after, err)
+	}
+
+}
+
+func TestCompletionReceiptValidation(t *testing.T) {
+	// Invalid requests must be rejected before touching a database.
+	s := New(nil)
+	for _, rev := range []uint64{0, 1, ^uint64(0)} {
+		if _, err := s.CompletionReceipt(context.Background(), "scope", "task", rev); !errors.Is(err, tasks.ErrInvalid) {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.CompletionReceipt(context.Background(), "", "task", 2); !errors.Is(err, tasks.ErrInvalid) {
+		t.Fatal(err)
+	}
 }
